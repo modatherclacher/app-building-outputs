@@ -1,0 +1,20 @@
+name: flutter_app
+description: >-
+  تطبيق بنكي متكامل: أرصدة وحسابات، تحويل الأموال، سجل معاملات مع فلترة،
+  بطاقات افتراضية، دفع فواتير، وإشعارات وإعدادات أمان، ببيانات تجريبية تعمل دون إنترنت.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
