@@ -1,0 +1,22 @@
+name: newsy
+description: >-
+  Newsy (نيوزي) - a luxurious bilingual Arabic/English news reader that pulls
+  live headlines from trusted, key-free RSS feeds.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  xml: ^6.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
