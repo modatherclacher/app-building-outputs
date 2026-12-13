@@ -52,6 +52,19 @@ jobs:
           flutter-version: 3.47.7
           cache: true
 
+      # All generated apps use the same Flutter/Gradle stack. Sharing one
+      # Gradle cache avoids hammering Maven Central when several builds run
+      # at once (429s were the only failure in the 20-build load test).
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles(format('{0}/android/gradle/wrapper/gradle-wrapper.properties', inputs.app_dir)) }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Build app sources
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -160,10 +173,41 @@ jobs:
           PY
 
       - name: Build APK (release, signed)
-        run: cd "$APP_DIR" && flutter build apk --release
+        run: |
+          cd "$APP_DIR"
+          for attempt in 1 2 3; do
+            set +e
+            flutter build apk --release > /tmp/apk-build.log 2>&1
+            code=$?
+            set -e
+            cat /tmp/apk-build.log
+            if [ "$code" -eq 0 ]; then exit 0; fi
+            # Only retry dependency-download throttling; real code errors fail fast.
+            if ! grep -qE '429|Too Many Requests|Could not (GET|resolve)|Gradle threw an error while downloading' /tmp/apk-build.log; then
+              exit "$code"
+            fi
+            if [ "$attempt" -eq 3 ]; then exit "$code"; fi
+            echo "Dependency fetch throttled; retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
 
       - name: Build AAB (release, signed — Play-ready)
-        run: cd "$APP_DIR" && flutter build appbundle --release
+        run: |
+          cd "$APP_DIR"
+          for attempt in 1 2 3; do
+            set +e
+            flutter build appbundle --release > /tmp/aab-build.log 2>&1
+            code=$?
+            set -e
+            cat /tmp/aab-build.log
+            if [ "$code" -eq 0 ]; then exit 0; fi
+            if ! grep -qE '429|Too Many Requests|Could not (GET|resolve)|Gradle threw an error while downloading' /tmp/aab-build.log; then
+              exit "$code"
+            fi
+            if [ "$attempt" -eq 3 ]; then exit "$code"; fi
+            echo "Dependency fetch throttled; retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
 
       - name: Publish APK + AAB to the app's own release
         env:
