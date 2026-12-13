@@ -64,6 +64,8 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles(format('{0}/android/gradle/wrapper/gradle-wrapper.properties', inputs.app_dir)) }}
           restore-keys: |
             ${{ runner.os }}-gradle-
+          # A failed first wave must still seed the cache for the next wave.
+          save-always: true
 
       - name: Build app sources
         env:
@@ -175,7 +177,7 @@ jobs:
       - name: Build APK (release, signed)
         run: |
           cd "$APP_DIR"
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             set +e
             flutter build apk --release > /tmp/apk-build.log 2>&1
             code=$?
@@ -186,7 +188,7 @@ jobs:
             if ! grep -qE '429|Too Many Requests|Could not (GET|resolve)|Gradle threw an error while downloading' /tmp/apk-build.log; then
               exit "$code"
             fi
-            if [ "$attempt" -eq 3 ]; then exit "$code"; fi
+            if [ "$attempt" -eq 4 ]; then exit "$code"; fi
             echo "Dependency fetch throttled; retrying in $((attempt * 60))s"
             sleep $((attempt * 60))
           done
@@ -194,7 +196,7 @@ jobs:
       - name: Build AAB (release, signed — Play-ready)
         run: |
           cd "$APP_DIR"
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             set +e
             flutter build appbundle --release > /tmp/aab-build.log 2>&1
             code=$?
@@ -204,7 +206,7 @@ jobs:
             if ! grep -qE '429|Too Many Requests|Could not (GET|resolve)|Gradle threw an error while downloading' /tmp/aab-build.log; then
               exit "$code"
             fi
-            if [ "$attempt" -eq 3 ]; then exit "$code"; fi
+            if [ "$attempt" -eq 4 ]; then exit "$code"; fi
             echo "Dependency fetch throttled; retrying in $((attempt * 60))s"
             sleep $((attempt * 60))
           done
