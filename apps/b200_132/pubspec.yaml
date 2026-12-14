@@ -1,0 +1,15 @@
+name: bound_b200_132
+description: A daily habit tracker with a checkable list, progress, and streaks.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
