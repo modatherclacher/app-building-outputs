@@ -1,0 +1,15 @@
+name: bound_b200_146
+description: A simple notes app with a note list and an add/edit note screen.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
